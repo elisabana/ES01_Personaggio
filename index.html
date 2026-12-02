@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#D6D6D6">
+  <title>Rana curiosa — Esercizio 01</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen overflow-hidden bg-transparent">
+  <!-- Apri questa pagina con Live Server per caricare correttamente i moduli ES. -->
+  <main class="relative flex min-h-screen items-center justify-center overflow-hidden bg-transparent">
+    <span class="fixed left-[clamp(20px,4vw,48px)] top-[clamp(20px,4vw,42px)] z-10 font-sans text-[clamp(12px,1.5vw,16px)] font-semibold uppercase tracking-[.12em] text-[#3F5520]">Esercizio 01</span>
+    <span class="fixed right-[clamp(20px,4vw,48px)] top-[clamp(20px,4vw,42px)] z-10 font-sans text-[clamp(12px,1.5vw,16px)] font-semibold uppercase tracking-[.12em] text-[#3F5520]">Elisa Bana</span>
+    <div id="scena" class="absolute inset-0 [perspective:900px]" aria-label="Testa di rana tridimensionale che segue lo sguardo"></div>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    // Regolazioni facili da modificare.
+    const VELOCITA_OCCHI = 0.2;
+    const VELOCITA_TESTA = 0.065;
+    const ANGOLO_OCCHI = 30;
+    const ANGOLO_TESTA_Y = 25;
+    const ANGOLO_TESTA_X = 18;
+    const ANGOLO_TESTA_Z = 5;
+    const COLORE_PELLE = 0x4CAF50;
+    const COLORE_OMBRA = 0x388E3C;
+    const COLORE_LUCE = 0x8BD04F;
+    const INTENSITA_AMBIENTE = 1.15;
+    const INTENSITA_LUCE_PRINCIPALE = 3.2;
+    const INTENSITA_RIEMPIMENTO = 1.1;
+    const DURATA_BLINK = 150;
+
+    const contenitore = document.querySelector("#scena");
+    const movimentoRidotto = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const scena = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 0.12, 10.2);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0xFFFFFF, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.VSMShadowMap;
+    renderer.domElement.className = "block h-full w-full touch-none";
+    contenitore.appendChild(renderer.domElement);
+
+    scena.add(new THREE.HemisphereLight(0xF5FFF2, 0x53604C, INTENSITA_AMBIENTE));
+
+    const lucePrincipale = new THREE.DirectionalLight(0xFFF9F2, INTENSITA_LUCE_PRINCIPALE);
+    lucePrincipale.position.set(-4, 6, 6);
+    lucePrincipale.castShadow = true;
+    lucePrincipale.shadow.mapSize.set(2048, 2048);
+    lucePrincipale.shadow.camera.left = -4;
+    lucePrincipale.shadow.camera.right = 4;
+    lucePrincipale.shadow.camera.top = 4;
+    lucePrincipale.shadow.camera.bottom = -4;
+    lucePrincipale.shadow.bias = -0.00025;
+    lucePrincipale.shadow.normalBias = 0.035;
+    lucePrincipale.shadow.radius = 6;
+    lucePrincipale.shadow.blurSamples = 8;
+    scena.add(lucePrincipale);
+
+    const luceRiempimento = new THREE.DirectionalLight(0xDDEEFF, INTENSITA_RIEMPIMENTO);
+    luceRiempimento.position.set(4, 1.5, 3);
+    scena.add(luceRiempimento);
+
+    const materialePelle = new THREE.MeshPhysicalMaterial({
+      color: COLORE_PELLE,
+      roughness: 0.42,
+      metalness: 0,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.32
+    });
+    const materialePelleChiara = new THREE.MeshPhysicalMaterial({
+      color: COLORE_LUCE,
+      roughness: 0.44,
+      metalness: 0,
+      clearcoat: 0.2,
+      clearcoatRoughness: 0.36
+    });
+    const materialePelleScura = new THREE.MeshStandardMaterial({
+      color: COLORE_OMBRA,
+      roughness: 0.52,
+      metalness: 0
+    });
+    const materialeVinileOcchio = new THREE.MeshPhysicalMaterial({
+      color: COLORE_PELLE,
+      roughness: 0.4,
+      metalness: 0,
+      clearcoat: 0.24,
+      clearcoatRoughness: 0.3
+    });
+    const materialeBulbo = new THREE.MeshPhysicalMaterial({
+      color: 0xF6FAF8,
+      roughness: 0.26,
+      metalness: 0,
+      clearcoat: 0.36,
+      clearcoatRoughness: 0.2
+    });
+    const materialeOmbraSclera = new THREE.MeshStandardMaterial({
+      color: 0xB8C9CC,
+      roughness: 0.48,
+      metalness: 0
+    });
+    const materialeIride = new THREE.MeshPhysicalMaterial({
+      color: 0x1B4F58,
+      roughness: 0.28,
+      metalness: 0,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.2
+    });
+    const materialeAnelloIride = new THREE.MeshStandardMaterial({
+      color: 0x0B2A30,
+      roughness: 0.34,
+      metalness: 0
+    });
+    const materialePupilla = new THREE.MeshPhysicalMaterial({
+      color: 0x071C20,
+      roughness: 0.18,
+      metalness: 0,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.18
+    });
+    const materialeRiflesso = new THREE.MeshBasicMaterial({
+      color: 0xFFFFFF,
+      toneMapped: false
+    });
+
+    function creaGeometriaConGradiente(geometria, coloreCentro, coloreBordo) {
+      const normali = geometria.attributes.normal;
+      const centro = new THREE.Color(coloreCentro);
+      const bordo = new THREE.Color(coloreBordo);
+      const colori = [];
+      for (let index = 0; index < normali.count; index += 1) {
+        const frontale = Math.max(0, normali.getZ(index));
+        const intensitaBordo = Math.pow(1 - frontale, 1.25) * 0.9;
+        const colore = centro.clone().lerp(bordo, intensitaBordo);
+        colori.push(colore.r, colore.g, colore.b);
+      }
+      geometria.setAttribute("color", new THREE.Float32BufferAttribute(colori, 3));
+      return geometria;
+    }
+
+    const materialeTesta = new THREE.MeshPhysicalMaterial({
+      color: 0xFFFFFF,
+      vertexColors: true,
+      roughness: 0.4,
+      metalness: 0,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.28
+    });
+    const materialeMuso = new THREE.MeshPhysicalMaterial({
+      color: 0xFFFFFF,
+      vertexColors: true,
+      roughness: 0.44,
+      metalness: 0,
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.36
+    });
+
+    const geometriaSfera = new THREE.SphereGeometry(1, 48, 36);
+    function creaSfera(parent, nome, materiale, posizione, scala, geometria = geometriaSfera) {
+      const mesh = new THREE.Mesh(geometria, materiale);
+      mesh.name = nome;
+      mesh.position.set(...posizione);
+      mesh.scale.set(...scala);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function creaMaterialeVinile(colore, roughness = 0.48) {
+      return new THREE.MeshPhysicalMaterial({
+        color: colore,
+        roughness,
+        metalness: 0,
+        clearcoat: 0.18,
+        clearcoatRoughness: 0.35
+      });
+    }
+
+    const gruppoTesta = new THREE.Group();
+    gruppoTesta.name = "gruppoTesta";
+    scena.add(gruppoTesta);
+
+    const geometriaTesta = creaGeometriaConGradiente(
+      new THREE.SphereGeometry(1, 72, 48),
+      0x4CAF50,
+      0x388E3C
+    );
+    const testa = new THREE.Mesh(geometriaTesta, materialeTesta);
+    testa.name = "testa";
+    testa.position.y = -0.08;
+    testa.scale.set(1.72, 1.22, 0.95);
+    testa.castShadow = true;
+    testa.receiveShadow = true;
+    gruppoTesta.add(testa);
+
+    const muso = new THREE.Group();
+    muso.name = "muso";
+    muso.position.set(0, -0.5, 0.82);
+    gruppoTesta.add(muso);
+    const geometriaMuso = creaGeometriaConGradiente(
+      new THREE.SphereGeometry(1, 64, 48),
+      0x8BD04F,
+      0x75BE42
+    );
+    const geometriaMento = creaGeometriaConGradiente(
+      new THREE.SphereGeometry(1, 56, 40),
+      0x8BD04F,
+      0x72B941
+    );
+    creaSfera(muso, "volumeMuso", materialeMuso, [0, 0.04, 0.2], [1.24, 0.48, 0.48], geometriaMuso);
+    creaSfera(muso, "mento", materialeMuso, [0, -0.3, 0.18], [1.08, 0.34, 0.37], geometriaMento);
+
+    function profonditaMuso(x, y) {
+      return 0.2 + 0.48 * Math.sqrt(Math.max(
+        0.02,
+        1 - (x * x) / (1.24 * 1.24) - ((y - 0.04) * (y - 0.04)) / (0.48 * 0.48)
+      ));
+    }
+
+    const canvasGuance = document.createElement("canvas");
+    canvasGuance.width = 128;
+    canvasGuance.height = 128;
+    const contestoGuance = canvasGuance.getContext("2d");
+    const sfumaturaGuance = contestoGuance.createRadialGradient(64, 64, 5, 64, 64, 64);
+    sfumaturaGuance.addColorStop(0, "rgba(244, 177, 131, 0.72)");
+    sfumaturaGuance.addColorStop(0.55, "rgba(244, 177, 131, 0.38)");
+    sfumaturaGuance.addColorStop(1, "rgba(244, 177, 131, 0)");
+    contestoGuance.fillStyle = sfumaturaGuance;
+    contestoGuance.fillRect(0, 0, 128, 128);
+    const textureGuance = new THREE.CanvasTexture(canvasGuance);
+    textureGuance.colorSpace = THREE.SRGBColorSpace;
+    const materialeGuance = new THREE.MeshBasicMaterial({
+      map: textureGuance,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false
+    });
+    [-1, 1].forEach((lato) => {
+      const x = lato * 0.72;
+      const y = -0.06;
+      const guancia = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.3), materialeGuance);
+      guancia.name = lato < 0 ? "guanciaSinistra" : "guanciaDestra";
+      guancia.position.set(x, y, profonditaMuso(x, y) + 0.04);
+      guancia.renderOrder = 2;
+      muso.add(guancia);
+    });
+
+    [-1, 1].forEach((lato) => {
+      const x = lato * 0.085;
+      const y = 0.2;
+      creaSfera(
+        muso,
+        lato < 0 ? "nariceSinistra" : "nariceDestra",
+        materialePelleScura,
+        [x, y, profonditaMuso(x, y) + 0.014],
+        [0.024, 0.018, 0.012]
+      );
+    });
+
+    const curvaSorriso = new THREE.CatmullRomCurve3([
+      [-0.72, -0.16], [-0.38, -0.22], [0, -0.24], [0.38, -0.22], [0.72, -0.16]
+    ].map(([x, y]) => new THREE.Vector3(x, y, profonditaMuso(x, y) + 0.018)));
+    const sorriso = new THREE.Mesh(
+      new THREE.TubeGeometry(curvaSorriso, 48, 0.014, 8, false),
+      new THREE.MeshStandardMaterial({ color: 0x1B5E20, roughness: 0.55 })
+    );
+    sorriso.name = "sorriso";
+    muso.add(sorriso);
+
+    const geometriaPupilla = new THREE.ExtrudeGeometry(
+      (() => {
+        const forma = new THREE.Shape();
+        forma.moveTo(0, 0.3);
+        forma.quadraticCurveTo(0.13, 0.08, 0.11, -0.08);
+        forma.quadraticCurveTo(0.09, -0.22, 0, -0.31);
+        forma.quadraticCurveTo(-0.09, -0.22, -0.11, -0.08);
+        forma.quadraticCurveTo(-0.13, 0.08, 0, 0.3);
+        return forma;
+      })(),
+      { depth: 0.035, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.015, bevelThickness: 0.015 }
+    );
+    geometriaPupilla.computeVertexNormals();
+
+    function profonditaPalpebra(x, y) {
+      const superficieMontatura = 0.59 * Math.sqrt(Math.max(
+        0,
+        1 - (x * x) / (0.79 * 0.79) - (y * y) / (0.84 * 0.84)
+      ));
+      const dentroIride = 1 - (x * x) / (0.455 * 0.455) - (y * y) / (0.515 * 0.515);
+      const superficieIride = dentroIride > 0
+        ? 0.58 + 0.075 * Math.sqrt(dentroIride)
+        : 0;
+      return Math.max(superficieMontatura, superficieIride) + 0.025;
+    }
+
+    function creaGeometriaPalpebra() {
+      const colonne = 49;
+      const righe = 17;
+      const posizioni = [];
+      const indici = [];
+
+      for (let riga = 0; riga < righe; riga += 1) {
+        const t = riga / (righe - 1);
+        for (let colonna = 0; colonna < colonne; colonna += 1) {
+          const x = -0.55 + (colonna / (colonne - 1)) * 1.1;
+          const arco = Math.sqrt(Math.max(0, 1 - (x * x) / (0.79 * 0.79)));
+          const bordo = 0.58 - 0.07 * (1 - (x * x) / (0.55 * 0.55));
+          const alto = 0.84 * arco;
+          const y = THREE.MathUtils.lerp(bordo, alto, t);
+          posizioni.push(x, y - 0.18, profonditaPalpebra(x, y) - 0.64);
+        }
+      }
+
+      for (let riga = 0; riga < righe - 1; riga += 1) {
+        for (let colonna = 0; colonna < colonne - 1; colonna += 1) {
+          const a = riga * colonne + colonna;
+          const b = a + colonne;
+          indici.push(a, a + 1, b, a + 1, b + 1, b);
+        }
+      }
+
+      const geometria = new THREE.BufferGeometry();
+      geometria.setAttribute("position", new THREE.Float32BufferAttribute(posizioni, 3));
+      geometria.setIndex(indici);
+      geometria.computeVertexNormals();
+      return geometria;
+    }
+
+    const geometriaPalpebra = creaGeometriaPalpebra();
+    const occhi = [];
+    function creaOcchio(nome, x, inclinazione) {
+      const occhio = new THREE.Group();
+      occhio.name = nome;
+      occhio.position.set(x, 0.88, 0.82);
+      occhio.rotation.z = inclinazione;
+      gruppoTesta.add(occhio);
+
+      const palpebra = new THREE.Group();
+      palpebra.name = "palpebra";
+      occhio.add(palpebra);
+      creaSfera(palpebra, "montaturaOcchio", materialeVinileOcchio, [0, 0, 0], [0.79, 0.84, 0.59]);
+
+      const bulbo = new THREE.Group();
+      bulbo.name = "bulbo";
+      occhio.add(bulbo);
+      creaSfera(bulbo, "ombraSclera", materialeOmbraSclera, [0, 0, 0.18], [0.635, 0.685, 0.45]);
+      creaSfera(bulbo, "bulboOculare", materialeBulbo, [0, 0, 0.18], [0.61, 0.66, 0.43]);
+
+      const centroIride = new THREE.Group();
+      centroIride.name = "iridePupilla";
+      bulbo.add(centroIride);
+      creaSfera(centroIride, "bordoIride", materialeAnelloIride, [0, 0, 0.55], [0.49, 0.55, 0.065]);
+      creaSfera(centroIride, "iride", materialeIride, [0, 0, 0.58], [0.455, 0.515, 0.075]);
+
+      const pupilla = new THREE.Mesh(geometriaPupilla, materialePupilla);
+      pupilla.name = "pupilla";
+      pupilla.position.set(0, -0.01, 0.657);
+      pupilla.castShadow = true;
+      centroIride.add(pupilla);
+
+      creaSfera(centroIride, "riflesso", materialeRiflesso, [-0.2, 0.25, 0.687], [0.095, 0.12, 0.035]);
+      creaSfera(centroIride, "riflessoSecondario", materialeRiflesso, [0.18, -0.2, 0.69], [0.028, 0.035, 0.018]);
+
+      const palpebraMobile = new THREE.Group();
+      palpebraMobile.name = "palpebraMobile";
+      palpebraMobile.position.set(0, 0.18, 0.64);
+      bulbo.add(palpebraMobile);
+      const materialePalpebra = materialePelle.clone();
+      materialePalpebra.side = THREE.DoubleSide;
+      materialePalpebra.depthTest = false;
+      const palpebraSuperiore = new THREE.Mesh(geometriaPalpebra, materialePalpebra);
+      palpebraSuperiore.name = "palpebraSuperiore";
+      palpebraSuperiore.castShadow = true;
+      palpebraSuperiore.renderOrder = 10;
+      palpebraMobile.add(palpebraSuperiore);
+
+      const puntiBordoPalpebra = [];
+      for (let index = 0; index <= 24; index += 1) {
+        const x = -0.55 + (index / 24) * 1.1;
+        const y = 0.58 - 0.07 * (1 - (x * x) / (0.55 * 0.55));
+        const z = profonditaPalpebra(x, y) + 0.02;
+        puntiBordoPalpebra.push(new THREE.Vector3(x, y - 0.18, z - 0.64));
+      }
+      const bordoPalpebra = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntiBordoPalpebra), 48, 0.016, 8, false),
+        materialePelle
+      );
+      bordoPalpebra.name = "bordoPalpebra";
+      bordoPalpebra.renderOrder = 11;
+      palpebraMobile.add(bordoPalpebra);
+      occhi.push({ nome, occhio, bulbo, centroIride, palpebraMobile, chiusura: 0 });
+    }
+
+    creaOcchio("occhioSinistro", -0.91, 0.08);
+    creaOcchio("occhioDestro", 0.91, -0.08);
+
+    let obiettivoX = 0;
+    let obiettivoY = 0;
+    const sguardo = { x: 0, y: 0 };
+    const rotazioneTesta = { x: 0, y: 0, z: 0 };
+    let prossimoBlink = 0;
+    let blinkInCorso = false;
+    let tempoBlink = 0;
+
+    function aggiornaPuntatore(event) {
+      obiettivoX = THREE.MathUtils.clamp((event.clientX / window.innerWidth) * 2 - 1, -1, 1);
+      obiettivoY = THREE.MathUtils.clamp((event.clientY / window.innerHeight) * 2 - 1, -1, 1);
+    }
+
+    function azzeraPuntatore() {
+      obiettivoX = 0;
+      obiettivoY = 0;
+    }
+
+    function programmaBlink(adesso) {
+      prossimoBlink = adesso + 3000 + Math.random() * 3000;
+    }
+
+    function aggiornaDimensioni() {
+      const larghezza = contenitore.clientWidth;
+      const altezza = contenitore.clientHeight;
+      renderer.setSize(larghezza, altezza, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      camera.aspect = larghezza / altezza;
+      camera.fov = camera.aspect < 1
+        ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(35) / 2) / camera.aspect))
+        : 35;
+      camera.updateProjectionMatrix();
+    }
+
+    const orologio = new THREE.Clock();
+    function anima(adesso) {
+      requestAnimationFrame(anima);
+      const tempo = orologio.getElapsedTime();
+
+      sguardo.x += (obiettivoX * ANGOLO_OCCHI - sguardo.x) * VELOCITA_OCCHI;
+      sguardo.y += (-obiettivoY * ANGOLO_OCCHI - sguardo.y) * VELOCITA_OCCHI;
+      occhi.forEach(({ bulbo }) => {
+        bulbo.rotation.y = THREE.MathUtils.degToRad(sguardo.x);
+        bulbo.rotation.x = THREE.MathUtils.degToRad(sguardo.y);
+      });
+
+      if (!movimentoRidotto.matches) {
+        const destinazioneX = -obiettivoY * ANGOLO_TESTA_X;
+        const destinazioneY = obiettivoX * ANGOLO_TESTA_Y;
+        const destinazioneZ = obiettivoX * obiettivoY * ANGOLO_TESTA_Z;
+        rotazioneTesta.x += (destinazioneX - rotazioneTesta.x) * VELOCITA_TESTA;
+        rotazioneTesta.y += (destinazioneY - rotazioneTesta.y) * VELOCITA_TESTA;
+        rotazioneTesta.z += (destinazioneZ - rotazioneTesta.z) * VELOCITA_TESTA;
+        gruppoTesta.rotation.set(
+          THREE.MathUtils.degToRad(rotazioneTesta.x),
+          THREE.MathUtils.degToRad(rotazioneTesta.y),
+          THREE.MathUtils.degToRad(rotazioneTesta.z)
+        );
+        gruppoTesta.position.y = -0.08 + Math.sin(tempo * 1.4) * 0.018;
+
+        if (!blinkInCorso && adesso >= prossimoBlink) {
+          blinkInCorso = true;
+          tempoBlink = adesso;
+        }
+        if (blinkInCorso) {
+          const fase = Math.min((adesso - tempoBlink) / DURATA_BLINK, 1);
+          const chiusura = fase < 0.5 ? fase * 2 : (1 - fase) * 2;
+          occhi.forEach((occhio) => {
+            occhio.chiusura = chiusura;
+            occhio.palpebraMobile.position.y = THREE.MathUtils.lerp(0.18, -0.3, chiusura);
+            occhio.palpebraMobile.scale.y = THREE.MathUtils.lerp(0.56, 1.12, chiusura);
+          });
+          if (fase >= 1) {
+            blinkInCorso = false;
+            occhi.forEach((occhio) => {
+              occhio.chiusura = 0;
+              occhio.palpebraMobile.position.y = 0.18;
+              occhio.palpebraMobile.scale.y = 0.56;
+            });
+            programmaBlink(adesso);
+          }
+        }
+      }
+
+      renderer.render(scena, camera);
+    }
+
+    window.addEventListener("pointermove", aggiornaPuntatore, { passive: true });
+    window.addEventListener("blur", azzeraPuntatore);
+    document.addEventListener("pointerleave", azzeraPuntatore);
+    window.addEventListener("resize", aggiornaDimensioni);
+    movimentoRidotto.addEventListener("change", (event) => {
+      if (event.matches) {
+        gruppoTesta.rotation.set(0, 0, 0);
+        gruppoTesta.position.y = -0.08;
+        rotazioneTesta.x = 0;
+        rotazioneTesta.y = 0;
+        rotazioneTesta.z = 0;
+        blinkInCorso = false;
+        occhi.forEach((occhio) => {
+          occhio.palpebraMobile.position.y = 0.18;
+          occhio.palpebraMobile.scale.y = 0.56;
+        });
+      } else {
+        programmaBlink(performance.now());
+      }
+    });
+
+    aggiornaDimensioni();
+    programmaBlink(performance.now());
+    requestAnimationFrame(anima);
+  </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#D6D6D6">
+  <title>Rana curiosa — Esercizio 01</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="m-0 min-h-screen min-w-[320px] overflow-hidden bg-[#D6D6D6]">
+  <main class="relative flex min-h-screen items-center justify-center px-4" aria-label="Testa di rana in stile designer toy">
+    <span class="fixed left-[clamp(20px,4vw,48px)] top-[clamp(20px,4vw,42px)] z-[2] font-[Arial,sans-serif] text-[clamp(12px,1.5vw,16px)] font-semibold uppercase leading-[1.2] tracking-[.12em] text-[#3F5520]">Esercizio 01</span>
+    <span class="fixed right-[clamp(20px,4vw,48px)] top-[clamp(20px,4vw,42px)] z-[2] font-[Arial,sans-serif] text-[clamp(12px,1.5vw,16px)] font-semibold uppercase leading-[1.2] tracking-[.12em] text-[#3F5520]">Elisa Bana</span>
+
+    <svg class="frog block h-auto w-[min(94vw,560px)] [transform:rotateX(-3deg)_rotateY(-5deg)] transition-transform duration-300 motion-reduce:transition-none" id="frog" viewBox="0 0 500 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="frog-title">
+      <title id="frog-title">Testa di rana in vinile verde oliva con occhi arancioni</title>
+      <defs>
+        <radialGradient id="pelle" cx="30%" cy="12%" r="94%">
+          <stop offset="0" stop-color="#8BA64A"/>
+          <stop offset=".48" stop-color="#6F8838"/>
+          <stop offset=".82" stop-color="#5E7A2E"/>
+          <stop offset="1" stop-color="#3F5520"/>
+        </radialGradient>
+        <linearGradient id="muso-pelle" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8BA64A" stop-opacity=".18"/>
+          <stop offset=".28" stop-color="#6D8739" stop-opacity=".2"/>
+          <stop offset="1" stop-color="#3F5520" stop-opacity=".5"/>
+        </linearGradient>
+        <radialGradient id="cornice-occhio" cx="30%" cy="14%" r="90%">
+          <stop offset="0" stop-color="#91AA52"/>
+          <stop offset=".58" stop-color="#6D8738"/>
+          <stop offset="1" stop-color="#435923"/>
+        </radialGradient>
+        <radialGradient id="iride-arancione" cx="32%" cy="22%" r="83%">
+          <stop offset="0" stop-color="#F6A33E"/>
+          <stop offset=".72" stop-color="#F08A1C"/>
+          <stop offset="1" stop-color="#D87512"/>
+        </radialGradient>
+        <linearGradient id="palpebra-verde" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#879F46"/>
+          <stop offset="1" stop-color="#5E772C"/>
+        </linearGradient>
+        <radialGradient id="protuberanza" cx="30%" cy="22%" r="85%">
+          <stop offset="0" stop-color="#A0B75E"/>
+          <stop offset=".62" stop-color="#718A3A"/>
+          <stop offset="1" stop-color="#546D28"/>
+        </radialGradient>
+        <filter id="ombra-morbida" x="-30%" y="-30%" width="160%" height="170%">
+          <feGaussianBlur stdDeviation="9"/>
+        </filter>
+        <filter id="ombra-occhi" x="-20%" y="-20%" width="150%" height="160%">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+      </defs>
+
+      <ellipse cx="250" cy="379" rx="165" ry="20" fill="#34382E" opacity=".17" filter="url(#ombra-morbida)"/>
+
+      <g id="testa">
+        <path d="M70 169 Q70 129 111 124 Q250 111 389 124 Q430 129 430 169 L419 308 Q416 351 377 365 Q250 401 123 365 Q84 351 81 308Z"
+          fill="url(#pelle)" filter="url(#ombra-morbida)" opacity=".34" transform="translate(0 8)"/>
+        <path d="M70 163 Q70 127 111 122 Q250 109 389 122 Q430 127 430 163 L419 304 Q416 347 377 361 Q250 397 123 361 Q84 347 81 304Z"
+          fill="url(#pelle)"/>
+        <ellipse cx="277" cy="246" rx="13" ry="7" fill="#A2B75C" opacity=".17" transform="rotate(-18 277 246)"/>
+        <ellipse cx="304" cy="267" rx="8" ry="4" fill="#3F5520" opacity=".12" transform="rotate(22 304 267)"/>
+        <ellipse cx="223" cy="252" rx="6" ry="3" fill="#A2B75C" opacity=".14" transform="rotate(-12 223 252)"/>
+      </g>
+
+      <g id="muso">
+        <path d="M88 235 Q162 260 250 260 Q338 260 412 235 L404 307 Q400 344 365 358 Q250 389 135 358 Q100 344 96 307Z"
+          fill="url(#muso-pelle)"/>
+        <path d="M112 275 Q250 291 388 275" fill="none" stroke="#A0B65C" stroke-width="2" opacity=".16" stroke-linecap="round"/>
+      </g>
+
+      <g id="protuberanze" fill="url(#protuberanza)">
+        <ellipse cx="94" cy="270" rx="12" ry="10"/>
+        <ellipse cx="108" cy="291" rx="9" ry="8"/>
+        <ellipse cx="98" cy="311" rx="7" ry="6"/>
+        <ellipse cx="406" cy="270" rx="12" ry="10"/>
+        <ellipse cx="392" cy="291" rx="9" ry="8"/>
+        <ellipse cx="402" cy="311" rx="7" ry="6"/>
+      </g>
+
+      <g id="occhio-sinistro">
+        <path d="M51 148 C45 91 83 48 137 44 C193 39 239 77 247 132 C256 190 223 233 168 241 C110 249 59 213 51 148Z"
+          fill="#35451F" opacity=".17" filter="url(#ombra-occhi)" transform="translate(2 8)"/>
+        <path d="M51 148 C45 91 83 48 137 44 C193 39 239 77 247 132 C256 190 223 233 168 241 C110 249 59 213 51 148Z"
+          fill="url(#cornice-occhio)"/>
+      </g>
+      <g id="occhio-destro">
+        <path d="M249 132 C257 77 303 39 359 44 C413 48 451 91 445 148 C437 213 386 249 328 241 C273 233 240 190 249 132Z"
+          fill="#35451F" opacity=".17" filter="url(#ombra-occhi)" transform="translate(-2 8)"/>
+        <path d="M249 132 C257 77 303 39 359 44 C413 48 451 91 445 148 C437 213 386 249 328 241 C273 233 240 190 249 132Z"
+          fill="url(#cornice-occhio)"/>
+      </g>
+
+      <g id="iride">
+        <g id="iride-sinistra">
+          <path d="M68 145 C63 98 96 65 140 62 C186 59 222 90 229 137 C236 184 207 218 164 224 C119 230 75 198 68 145Z"
+            fill="#C8640E"/>
+          <path d="M73 144 C68 101 99 70 141 67 C183 64 216 93 223 138 C230 180 203 211 163 217 C121 222 80 192 73 144Z"
+            fill="url(#iride-arancione)"/>
+        </g>
+        <g id="iride-destra">
+          <path d="M272 137 C279 90 315 59 360 62 C404 65 437 98 432 145 C425 198 381 230 336 224 C293 218 264 184 272 137Z"
+            fill="#C8640E"/>
+          <path d="M278 138 C285 93 318 64 359 67 C401 70 432 101 427 144 C420 192 379 222 337 217 C297 211 270 180 278 138Z"
+            fill="url(#iride-arancione)"/>
+        </g>
+      </g>
+
+      <g id="pupilla" fill="#1C1A18">
+        <g id="pupilla-sinistra" class="eye-follow" data-follow>
+          <path d="M151 94 C164 120 170 142 170 153 C170 169 164 190 151 211 C138 190 132 169 132 153 C132 139 138 117 151 94Z"/>
+        </g>
+        <g id="pupilla-destra" class="eye-follow" data-follow>
+          <path d="M349 94 C362 120 368 142 368 153 C368 169 362 190 349 211 C336 190 330 169 330 153 C330 139 336 117 349 94Z"/>
+        </g>
+      </g>
+
+      <g id="palpebra" fill="url(#palpebra-verde)">
+        <path d="M57 115 C82 83 112 74 148 76 C185 77 216 91 238 116 Q242 129 241 140 C210 123 181 116 149 116 C116 116 87 124 61 141Z"/>
+        <path d="M262 116 C284 91 315 77 352 76 C388 74 418 83 443 115 L439 141 C413 124 384 116 351 116 C319 116 290 123 259 140 Q258 129 262 116Z"/>
+      </g>
+
+      <g id="riflessi" fill="#FFF6E8">
+        <ellipse cx="104" cy="130" rx="9" ry="13" transform="rotate(24 104 130)"/>
+        <ellipse cx="302" cy="130" rx="9" ry="13" transform="rotate(24 302 130)"/>
+      </g>
+
+      <g id="bocca">
+        <path d="M132 322 Q250 327 368 322" fill="none" stroke="#3F5520" stroke-width="4" opacity=".78" stroke-linecap="round"/>
+        <path d="M152 328 Q250 332 348 328" fill="none" stroke="#A1B65B" stroke-width="2" opacity=".32" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <span class="hidden [transform:rotateX(-12deg)_rotateY(-15deg)] [transform:rotateX(-12deg)_rotateY(-5deg)] [transform:rotateX(-12deg)_rotateY(9deg)] [transform:rotateX(-3deg)_rotateY(-15deg)] [transform:rotateX(-3deg)_rotateY(-5deg)] [transform:rotateX(-3deg)_rotateY(9deg)] [transform:rotateX(6deg)_rotateY(-15deg)] [transform:rotateX(6deg)_rotateY(-5deg)] [transform:rotateX(6deg)_rotateY(9deg)]" aria-hidden="true"></span>
+  </main>
+
+  <script>
+    (() => {
+      const eyes = document.querySelectorAll("#frog [data-follow]");
+      const frog = document.querySelector("#frog");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const tiltClasses = [
+        "[transform:rotateX(-12deg)_rotateY(-15deg)]",
+        "[transform:rotateX(-12deg)_rotateY(-5deg)]",
+        "[transform:rotateX(-12deg)_rotateY(9deg)]",
+        "[transform:rotateX(-3deg)_rotateY(-15deg)]",
+        "[transform:rotateX(-3deg)_rotateY(-5deg)]",
+        "[transform:rotateX(-3deg)_rotateY(9deg)]",
+        "[transform:rotateX(6deg)_rotateY(-15deg)]",
+        "[transform:rotateX(6deg)_rotateY(-5deg)]",
+        "[transform:rotateX(6deg)_rotateY(9deg)]"
+      ];
+      let currentTilt = 4;
+
+      function setTilt(index) {
+        if (index === currentTilt) return;
+        frog.classList.remove(tiltClasses[currentTilt]);
+        frog.classList.add(tiltClasses[index]);
+        currentTilt = index;
+      }
+
+      function followPointer(event) {
+        if (reducedMotion.matches) return;
+        const x = (event.clientX / window.innerWidth) * 2 - 1;
+        const y = (event.clientY / window.innerHeight) * 2 - 1;
+        const offsetX = Math.max(-7, Math.min(7, x * 7));
+        const offsetY = Math.max(-5, Math.min(5, y * 5));
+        eyes.forEach((eye) => {
+          eye.setAttribute("transform", `translate(${offsetX} ${offsetY})`);
+        });
+        const vertical = y < -0.33 ? 2 : y > 0.33 ? 0 : 1;
+        const horizontal = x < -0.33 ? 0 : x > 0.33 ? 2 : 1;
+        setTilt(vertical * 3 + horizontal);
+      }
+
+      function resetEyes() {
+        eyes.forEach((eye) => eye.removeAttribute("transform"));
+        setTilt(4);
+      }
+
+      window.addEventListener("pointermove", followPointer, { passive: true });
+      window.addEventListener("blur", resetEyes);
+      document.addEventListener("pointerleave", resetEyes);
+      reducedMotion.addEventListener("change", (event) => {
+        if (event.matches) resetEyes();
+      });
+    })();
+  </script>
+</body>
+</html>

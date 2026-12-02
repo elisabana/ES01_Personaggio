@@ -1,0 +1,8 @@
+.frog {
+  transform-origin: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  filter:
+    drop-shadow(18px 26px 14px rgba(38, 57, 20, .19))
+    drop-shadow(5px 9px 5px rgba(38, 57, 20, .12));
+}
