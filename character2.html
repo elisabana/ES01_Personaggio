@@ -18,7 +18,9 @@
     /* Riserva: la pagina resta centrata anche se Tailwind non si carica */
     body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
            justify-content: center; gap: 1.5rem; background: #EDE7F6; font-family: system-ui, sans-serif; overflow: hidden; }
-    #palco { position: relative; width: min(80vw, 340px); aspect-ratio: 1; }
+    main { width: min(92vw, 560px); aspect-ratio: 1; }
+    @media (min-width: 640px) { main { aspect-ratio: 4 / 3; } }
+    #palco { position: relative; }
     #palco canvas { display: block; width: 100% !important; height: 100% !important; cursor: pointer; }
 
     /* Fumetto */
@@ -53,7 +55,7 @@
   <div class="etichetta basso-sx">A.S. 2026/27</div>
   <div class="etichetta basso-dx">Elisa Bana</div>
 
-  <main id="palco" class="relative w-[min(80vw,340px)] aspect-square">
+  <main id="palco" class="relative w-[min(92vw,560px)] aspect-square sm:aspect-[4/3]">
     <div id="fumetto" class="rounded-2xl bg-white px-4 py-2 text-sm font-bold text-[#4C2380] shadow-lg">Ciao!</div>
   </main>
 
@@ -72,6 +74,11 @@
     const SEGMENTI_ALTEZZA = 8;
     const INTENSITA_TEXTURE_FELTRO = 0.035;
     const COLORE_PANCIA = 0xE6D6F7;
+    const COLORI_SCENA = {
+      tappeto: 0xDCCBF2, tappetoBordo: 0xB596E3, ciotola: 0xF4B528, ciotolaDentro: 0xD9801A,
+      vaso: 0xE9874A, terra: 0x6B4A3A, foglia: 0x5FB842, fogliaChiara: 0x8BD06A,
+      mosca: 0x2B0D3A, ali: 0xFFFFFF
+    };
     const VEL_OCCHI = 0.18;   // occhi: veloci
     const VEL_TESTA = 0.05;   // testa: lenta, insegue gli occhi
     const DIST_BOCCA = 75;    // px: quanto avvicinarsi alla bocca per farla aprire
@@ -90,8 +97,8 @@
 
     const scena = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-    camera.position.set(0, 0.15, 8.2);
-    camera.lookAt(0, -0.1, 0);
+    camera.position.set(0, 0.9, 9.6);
+    camera.lookAt(0, -0.45, 0);
 
     scena.add(new THREE.HemisphereLight(0xffffff, 0x6B3FA0, 1.25));
     const sole = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -106,9 +113,9 @@
     scena.add(controluce);
 
     function resize() {
-      const s = palco.clientWidth;
-      renderer.setSize(s, s, false);
-      camera.aspect = 1;
+      const w = palco.clientWidth, h = palco.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
     addEventListener("resize", resize);
@@ -322,6 +329,74 @@
     terra.position.y = -2.16;
     terra.receiveShadow = true;
     scena.add(terra);
+
+    // =========================================================
+    // LA PICCOLA SCENA (stesso stile low poly in feltro)
+    // Il personaggio non cambia: la scena gli sta intorno.
+    // =========================================================
+    const ambiente = new THREE.Group();
+    scena.add(ambiente);
+    const PAVIMENTO = -2.16;
+
+    // Tappeto ovale con il bordo più scuro
+    const tappeto = pezzo(new THREE.CylinderGeometry(2.1, 2.1, 0.05, 14), vinile(COLORI_SCENA.tappetoBordo),
+                          ambiente, [0, PAVIMENTO - 0.03, 0], [1, 1, 0.72]);
+    tappeto.castShadow = false;
+    const tappetoDentro = pezzo(new THREE.CylinderGeometry(1.8, 1.8, 0.05, 14), vinile(COLORI_SCENA.tappeto),
+                                ambiente, [0, PAVIMENTO - 0.01, 0], [1, 1, 0.72]);
+    tappetoDentro.castShadow = false;
+
+    // Ciotola vuota (ha sempre fame…)
+    const ciotola = new THREE.Group();
+    ciotola.position.set(1.55, PAVIMENTO, 0.45);
+    ambiente.add(ciotola);
+    const profiloCiotola = [[0.0, 0], [0.24, 0], [0.34, 0.06], [0.4, 0.22], [0.36, 0.24], [0.3, 0.1], [0.0, 0.08]]
+      .map(([x, y]) => new THREE.Vector2(x, y));
+    pezzo(new THREE.LatheGeometry(profiloCiotola, 10), vinile(COLORI_SCENA.ciotola, { side: THREE.DoubleSide }), ciotola);
+    const briciola = pezzo(sfera, vinile(COLORI_SCENA.ciotolaDentro), ciotola, [0.08, 0.1, 0.05], [0.05, 0.035, 0.05]);
+
+    // Piantina in vaso che ondeggia
+    const pianta = new THREE.Group();
+    pianta.position.set(-1.7, PAVIMENTO, -0.15);
+    ambiente.add(pianta);
+    pezzo(new THREE.CylinderGeometry(0.3, 0.22, 0.42, 8), vinile(COLORI_SCENA.vaso), pianta, [0, 0.21, 0]);
+    pezzo(new THREE.CylinderGeometry(0.33, 0.33, 0.07, 8), vinile(COLORI_SCENA.vaso), pianta, [0, 0.43, 0]);
+    const terriccio = pezzo(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 8), vinile(COLORI_SCENA.terra), pianta, [0, 0.45, 0]);
+    terriccio.castShadow = false;
+    const ciuffo = new THREE.Group();          // la parte che ondeggia
+    ciuffo.position.y = 0.45;
+    pianta.add(ciuffo);
+    const foglie = [];
+    [[-0.5, 0.75, 0.0], [0.45, 0.65, 0.3], [0.05, 0.95, -0.2]].forEach(([inclina, altezza, giro], i) => {
+      const foglia = new THREE.Group();
+      foglia.rotation.set(0, giro, inclina);
+      ciuffo.add(foglia);
+      pezzo(sfera, vinile(i === 2 ? COLORI_SCENA.fogliaChiara : COLORI_SCENA.foglia), foglia,
+            [0, altezza * 0.5, 0], [0.13, altezza * 0.5, 0.06]);
+      foglie.push(foglia);
+    });
+
+    // Moschina che gira intorno (cibo preferito di Grog)
+    const mosca = new THREE.Group();
+    ambiente.add(mosca);
+    pezzo(sfera, vinile(COLORI_SCENA.mosca), mosca, [0, 0, 0], [0.09, 0.07, 0.11]);
+    const matAli = new THREE.MeshStandardMaterial({ color: COLORI_SCENA.ali, transparent: true, opacity: 0.7, roughness: 0.6, flatShading: true });
+    const ali = [-1, 1].map(lato => {
+      const perno = new THREE.Group();
+      perno.position.set(lato * 0.04, 0.05, 0);
+      mosca.add(perno);
+      const ala = pezzo(sfera, matAli, perno, [lato * 0.1, 0, 0], [0.11, 0.015, 0.06]);
+      ala.castShadow = false;
+      return { perno, lato };
+    });
+
+    // Granelli di polvere che salgono piano nella luce
+    const granelli = Array.from({ length: 7 }, (_, i) => {
+      const g = pezzo(sfera, new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.5 }), ambiente,
+                      [(Math.random() - 0.5) * 6, -2 + Math.random() * 4, -1.2 - Math.random()], [0.03, 0.03, 0.03]);
+      g.castShadow = false;
+      return { g, velocita: 0.12 + Math.random() * 0.15, fase: i * 1.7 };
+    });
 
     // =========================================================
     // PERSONALITÀ: stati d'animo ed espressioni
@@ -540,6 +615,31 @@
         corpo.position.x = Math.sin(t * 70) * 0.018 * tremore;
         radice.position.y = Math.sin(t * (dorme ? 1.4 : 2.2)) * (dorme ? 0.05 : 0.03)
                           + (stato === "felice" ? Math.abs(Math.sin(t * 8)) * 0.08 : 0);
+      }
+
+      // ---------- animazioni della scena ----------
+      if (!fermo) {
+        // la piantina ondeggia, ogni foglia un po' sfasata
+        ciuffo.rotation.z = Math.sin(t * 1.1) * 0.06;
+        foglie.forEach((f, i) => { f.rotation.x = Math.sin(t * 1.6 + i) * 0.08; });
+
+        // la mosca vola a otto intorno a Grog e sbatte le ali veloce
+        const giroMosca = t * 0.55;
+        mosca.position.set(Math.sin(giroMosca) * 2.2,
+                           0.9 + Math.sin(giroMosca * 2) * 0.35 + Math.sin(t * 7) * 0.03,
+                           Math.cos(giroMosca) * 0.9 + 0.4);
+        mosca.rotation.y = giroMosca + Math.PI / 2;
+        ali.forEach(({ perno, lato }) => { perno.rotation.z = lato * Math.sin(t * 60) * 0.7; });
+
+        // la ciotola trema quando ha fame
+        ciotola.rotation.z = stato === "fame" ? Math.sin(t * 40) * 0.06 : 0;
+
+        // granelli che salgono e ricominciano dal basso
+        granelli.forEach(({ g, velocita, fase }) => {
+          g.position.y += velocita * dt;
+          g.position.x += Math.sin(t + fase) * 0.002;
+          if (g.position.y > 2.2) g.position.y = -2;
+        });
       }
 
       renderer.render(scena, camera);
